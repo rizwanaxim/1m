@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "summits": {
+      "$event": {
+        ".read": "$event.matches(/^[a-z0-9-]{1,40}$/)",
+        "responses": {
+          "$id": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['p', 's', 'a', 't'])",
+            "p": { ".validate": "newData.isNumber() && (newData.val() == 0 || newData.val() == 1 || newData.val() == 2)" },
+            "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+            "a": { ".validate": "newData.isString() && newData.val().matches(/^[0-3]{9}$/)" },
+            "l": { ".validate": "newData.val() == 'en' || newData.val() == 'ms'" },
+            "t": { ".validate": "newData.val() == now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

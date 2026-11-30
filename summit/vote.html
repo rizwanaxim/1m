@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1613">
+<title>Your Risk Profile</title>
+<style>
+/* Audience phone page: one question per screen, big tap targets, auto-advance. Same tokens as index.html. */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#0F211C; --muted:#53665F; --line:#D5DFDA;
+  --accent:#0A6B58; --accent-ink:#FFFFFF; --accent-soft:#DCEEE8;
+  --slow:#2E5BC4; --mod:#0A6B58; --agg:#B23A1E; --warn:#8A5600; --warn-soft:#F8EBD0;
+  --font-display:'Bricolage Grotesque','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1613; --surface:#14221E; --ink:#E8F1EE; --muted:#9DB2AA; --line:#26382F;
+    --accent:#3FD0AE; --accent-ink:#06211B; --accent-soft:#123A31;
+    --slow:#6FA0FF; --mod:#3FD0AE; --agg:#FF8A6B; --warn:#EDB654; --warn-soft:#34280F; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1613; --surface:#14221E; --ink:#E8F1EE; --muted:#9DB2AA; --line:#26382F;
+  --accent:#3FD0AE; --accent-ink:#06211B; --accent-soft:#123A31;
+  --slow:#6FA0FF; --mod:#3FD0AE; --agg:#FF8A6B; --warn:#EDB654; --warn-soft:#34280F; color-scheme:dark;
+}
+*{box-sizing:border-box; min-width:0}
+html,body{height:100%}
+body{background:var(--bg); color:var(--ink); font:17px/1.45 var(--font-body); margin:0; overflow-x:clip;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:560px; margin:0 auto; min-height:100%; display:flex; flex-direction:column}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0}
+.brand{font-size:13px; color:var(--muted); font-weight:600}
+.pill{display:flex; border:1px solid var(--line); border-radius:999px; background:var(--surface); padding:3px}
+.pill button{font:600 13px var(--font-body); color:var(--muted); background:transparent; border:0; padding:6px 14px; border-radius:999px; cursor:pointer; min-height:32px}
+.pill button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.prog{height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:4px 0 18px}
+.prog i{display:block; height:100%; background:var(--accent); transition:width .3s ease}
+main{flex:1; display:flex; flex-direction:column; padding-bottom:24px}
+h1{font:800 clamp(30px,9vw,40px)/1.05 var(--font-display); letter-spacing:-.02em; margin:8px 0 12px; text-wrap:balance}
+.lede{color:var(--muted); margin:0 0 24px}
+.qn{font-size:14px; color:var(--muted); font-weight:700; margin:0 0 6px}
+.qt{font:700 clamp(22px,6.4vw,27px)/1.25 var(--font-display); margin:0 0 20px; text-wrap:pretty}
+.opts{display:grid; gap:10px}
+.opt{display:block; width:100%; text-align:left; font:600 17px/1.35 var(--font-body); color:var(--ink); background:var(--surface);
+  border:2px solid var(--line); border-radius:14px; padding:15px 16px; min-height:58px; cursor:pointer; transition:border-color .15s, background .15s}
+.opt:hover{border-color:var(--accent)}
+.opt[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+.rg{display:block; position:relative; height:8px; background:var(--line); border-radius:4px; margin-top:9px}
+.rg i{position:absolute; top:0; bottom:0; border-radius:4px}
+.rg i.n{background:var(--agg)} .rg i.p{background:var(--mod)}
+.rg b{position:absolute; top:-3px; bottom:-3px; width:2px; left:50%; background:var(--ink)}
+.nav{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:auto; padding-top:20px}
+.btn{font:700 17px var(--font-body); min-height:54px; padding:0 22px; border-radius:999px; border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+.btn.pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent); width:100%}
+.btn.ghost{border-color:transparent; background:transparent; color:var(--muted); padding:0 8px}
+.btn[disabled]{opacity:.5; cursor:default}
+.res{text-align:center; padding-top:12px}
+.res .k{font-size:15px; color:var(--muted); font-weight:700; margin:0}
+.res .pn{font:800 clamp(52px,16vw,76px)/1 var(--font-display); letter-spacing:-.03em; margin:6px 0 4px}
+.res .sc{font:700 18px var(--font-body); color:var(--muted); margin:0 0 18px; font-variant-numeric:tabular-nums}
+.meter{position:relative; padding-top:28px; margin:0 0 6px; text-align:left}
+.bands{display:grid; grid-template-columns:40fr 30fr 30fr; height:16px; border-radius:6px; overflow:hidden}
+.mk{position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center}
+.mk span{font:700 13px var(--font-body); background:var(--ink); color:var(--bg); padding:1px 7px; border-radius:6px}
+.mk::after{content:""; width:3px; height:24px; background:var(--ink); margin-top:1px}
+.blab{display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:20px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 18px; text-align:left}
+.look{margin:20px 0 0; font:700 19px/1.3 var(--font-display)}
+.disc{font-size:13px; color:var(--muted); margin:16px 0 0; text-align:left}
+.note{background:var(--warn-soft); border-radius:12px; padding:12px 14px; font-size:15px; margin:0 0 16px; text-align:left}
+.note strong{color:var(--warn)}
+.err{color:var(--agg); font-weight:600; font-size:15px; margin:10px 0 0; min-height:1.2em}
+.fade{animation:in .25s ease both}
+@keyframes in{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .fade{animation:none} .prog i{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand" id="brand"></span>
+    <div class="pill" role="group" aria-label="Language">
+      <button type="button" id="btnEn" aria-pressed="true">EN</button>
+      <button type="button" id="btnMs" aria-pressed="false">BM</button>
+    </div>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="bar" style="width:0"></i></div>
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<script src="config.js"></script>
+<script src="profile.js"></script>
+<script>
+{
+const {Q, P, score, cfg, store} = window.SUMMIT;
+const conf = cfg(), db = store(conf);
+const T = {
+  en: {brand:"CommonQuant · Live poll", h1:"What kind of investor are you?",
+    lede:"Nine quick questions. Think about money you would invest for the long term. Your answer is anonymous and joins the live results on the big screen.",
+    start:"Start", q:"Question {n} of {t}", back:"Back", send:"Send my answers", sending:"Sending…",
+    sendErr:"Could not send. Check your connection and try again.", you:"You are", score:"Score {s} out of 100",
+    look:"Look up at the screen to see how the room compares.", capped:"Why not higher?",
+    caps:{horizon:"You need the money within 3 years, so the profile stays at Slow.", buffer:"You have no emergency fund, so the profile stops at Moderate.", react:"You would sell everything after a fall, so the profile stops at Moderate."},
+    already:"Your answers are in.", rehearsal:"Rehearsal mode: answers only reach a screen open in this same browser.",
+    disc:"A quick guide for this session, not financial advice. A licensed adviser can assess what suits you."},
+  ms: {brand:"CommonQuant · Undian langsung", h1:"Anda pelabur jenis apa?",
+    lede:"Sembilan soalan ringkas. Fikirkan wang yang anda akan laburkan untuk jangka panjang. Jawapan anda tanpa nama dan akan masuk ke keputusan langsung di skrin besar.",
+    start:"Mula", q:"Soalan {n} daripada {t}", back:"Kembali", send:"Hantar jawapan saya", sending:"Menghantar…",
+    sendErr:"Tidak dapat dihantar. Semak sambungan dan cuba lagi.", you:"Anda ialah", score:"Skor {s} daripada 100",
+    look:"Lihat skrin untuk bandingkan dengan seisi dewan.", capped:"Kenapa tidak lebih tinggi?",
+    caps:{horizon:"Anda perlukan wang dalam 3 tahun, jadi profil kekal Perlahan.", buffer:"Anda tiada dana kecemasan, jadi profil berhenti pada Sederhana.", react:"Anda akan jual semua selepas kejatuhan, jadi profil berhenti pada Sederhana."},
+    already:"Jawapan anda sudah diterima.", rehearsal:"Mod latihan: jawapan hanya sampai ke skrin yang dibuka dalam pelayar yang sama.",
+    disc:"Panduan ringkas untuk sesi ini, bukan nasihat kewangan. Penasihat berlesen boleh menilai apa yang sesuai untuk anda."}
+};
+const $ = id => document.getElementById(id);
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const doneKey = "summit-done-" + conf.event;
+let lang = "en", step = -1, sending = false, err = "";
+const ans = new Array(Q.length).fill(null);
+let done = null; try { done = JSON.parse(localStorage.getItem(doneKey) || "null"); } catch (e) {}
+const t = k => T[lang][k];
+const L = (o) => o[lang === "ms" ? 1 : 0];
+
+function render(){
+  const m = $("main");
+  $("bar").style.width = (done ? 100 : Math.max(0, step) / Q.length * 100) + "%";
+  if (done) return renderResult(m);
+  if (step < 0){
+    m.innerHTML = `<div class="fade"><h1>${t("h1")}</h1><p class="lede">${t("lede")}</p>
+      ${db.mode === "local" ? `<p class="note">${t("rehearsal")}</p>` : ""}</div>
+      <div class="nav"><button class="btn pri" id="go">${t("start")}</button></div>`;
+    $("go").onclick = () => { step = 0; render(); };
+    return;
+  }
+  if (step >= Q.length){
+    m.innerHTML = `<div class="fade"><h1>${sending ? t("sending") : t("send")}</h1></div>
+      <div class="nav" style="flex-wrap:wrap"><button class="btn pri" id="send" ${sending ? "disabled" : ""}>${sending ? t("sending") : t("send")}</button>
+      <button class="btn ghost" id="back">← ${t("back")}</button></div><p class="err" role="alert">${err}</p>`;
+    $("send").onclick = submit;
+    $("back").onclick = () => { step = Q.length - 1; err = ""; render(); };
+    if (!sending && !err) submit();
+    return;
+  }
+  const q = Q[step];
+  m.innerHTML = `<div class="fade"><p class="qn">${fmt(t("q"), {n: step + 1, t: Q.length})}</p>
+    <h1 class="qt" tabindex="-1" id="qt">${q[lang]}</h1>
+    <div class="opts">${q.o.map((o, j) => {
+      const r = q.rg ? q.rg[j] : null, sc = 35;
+      const bar = r ? `<span class="rg" aria-hidden="true"><i class="n" style="left:${50 + r[0]/sc*50}%;width:${-r[0]/sc*50}%"></i><i class="p" style="left:50%;width:${r[1]/sc*50}%"></i><b></b></span>` : "";
+      return `<button class="opt" data-j="${j}" aria-pressed="${ans[step] === j}">${L(o)}${bar}</button>`;
+    }).join("")}</div></div>
+    <div class="nav"><button class="btn ghost" id="back">← ${t("back")}</button></div>`;
+  m.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    ans[step] = +b.dataset.j;
+    m.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    setTimeout(() => { step++; render(); window.scrollTo({top: 0}); const h = $("qt"); if (h) h.focus({preventScroll: true}); }, 220);
+  });
+  $("back").onclick = () => { step--; render(); };
+}
+
+async function submit(){
+  if (sending) return;
+  sending = true; err = ""; render();
+  const r = score(ans);
+  try {
+    await db.submit({s: r.s, p: r.p, a: ans.join(""), l: lang});
+    done = {s: r.s, p: r.p, a: ans.join("")};
+    try { localStorage.setItem(doneKey, JSON.stringify(done)); } catch (e) {}
+  } catch (e) { err = t("sendErr"); }
+  sending = false; render();
+}
+
+function renderResult(m){
+  const p = P[done.p], a = done.a.split("").map(Number), raw = done.s >= 70 ? 2 : done.s >= 40 ? 1 : 0;
+  const caps = [];
+  if (done.p < raw){ if (a[0] === 0) caps.push("horizon"); if (a[8] === 0) caps.push("buffer"); if (a[3] === 0) caps.push("react"); }
+  m.innerHTML = `<div class="res fade">
+    <p class="k">${t("already")} ${t("you")}</p>
+    <div class="pn" style="color:var(${p.c})">${p[lang]}</div>
+    <p class="sc">${fmt(t("score"), {s: done.s})}</p>
+    <div class="meter" aria-hidden="true"><div class="mk" style="left:${done.s}%"><span>${done.s}</span></div>
+      <div class="bands">${P.map(x => `<div style="background:var(${x.c})"></div>`).join("")}</div></div>
+    <div class="blab">${P.map(x => `<span style="color:var(${x.c})">${x[lang]}</span>`).join("")}</div>
+    ${caps.length ? `<p class="note"><strong>${t("capped")}</strong> ${caps.map(c => t("caps")[c]).join(" ")}</p>` : ""}
+    <div class="card">${lang === "ms" ? p.dms : p.den}</div>
+    <p class="look">${t("look")}</p>
+    <p class="disc">${t("disc")}</p></div>`;
+}
+
+function setLang(l){
+  lang = l; document.documentElement.lang = l;
+  $("btnEn").setAttribute("aria-pressed", String(l === "en")); $("btnMs").setAttribute("aria-pressed", String(l === "ms"));
+  $("brand").textContent = t("brand");
+  try { localStorage.setItem("rm1m-lang", l); } catch (e) {}
+  render();
+}
+$("btnEn").onclick = () => setLang("en");
+$("btnMs").onclick = () => setLang("ms");
+let saved = conf.qs.get("lang"); try { saved = saved || localStorage.getItem("rm1m-lang"); } catch (e) {}
+setLang(saved === "ms" ? "ms" : "en");
+}
+</script>
+</body>
+</html>
