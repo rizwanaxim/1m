@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Client Risk Profile</title>
+<style>
+/* VOICE work: an adviser's fact-find form, calm and exact
+   IDEA the paper risk questionnaire a licensed adviser fills in with a client, with the scoring sheet beside it
+   PICTURE a live spectrum meter (Slow, Moderate, Aggressive) whose marker moves with each answer, then the allocation bar
+   COLOUR same tokens as index.html: green ground and accent; three zone colours for the profiles
+   TYPE same stacks as index.html (display + Figtree body, system fallbacks)
+   LAYOUT laptop: questions left, sticky score sheet right. Phone: questions, slim sticky score bar, full result below */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --ink:#0F211C; --muted:#53665F; --line:#D5DFDA;
+  --accent:#0A6B58; --accent-ink:#FFFFFF; --accent-soft:#DCEEE8;
+  --gold:#8A5600; --gold-soft:#F8EBD0;
+  --slow:#2F6690; --mod:#0A6B58; --agg:#B23A1E;
+  --font-display:'Avenir Next','Segoe UI',system-ui,sans-serif;
+  --font-body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1613; --surface:#14221E; --ink:#E8F1EE; --muted:#9DB2AA; --line:#26382F;
+    --accent:#3FD0AE; --accent-ink:#06211B; --accent-soft:#123A31;
+    --gold:#EDB654; --gold-soft:#34280F;
+    --slow:#7CB6E6; --mod:#3FD0AE; --agg:#FF8A6B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1613; --surface:#14221E; --ink:#E8F1EE; --muted:#9DB2AA; --line:#26382F;
+  --accent:#3FD0AE; --accent-ink:#06211B; --accent-soft:#123A31;
+  --gold:#EDB654; --gold-soft:#34280F;
+  --slow:#7CB6E6; --mod:#3FD0AE; --agg:#FF8A6B; color-scheme:dark;
+}
+*{box-sizing:border-box; min-width:0}
+body{background:var(--bg); color:var(--ink); font:16px/1.5 var(--font-body); margin:0; padding-block:0 96px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); overflow-x:clip}
+.wrap{max-width:1120px; margin:0 auto}
+.top{position:sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:10px 0; margin-bottom:18px; background:var(--bg); border-bottom:1px solid var(--line)}
+.brand{font-size:13px; color:var(--muted); font-weight:600}
+.pill{display:flex; border:1px solid var(--line); border-radius:999px; background:var(--surface); padding:3px}
+.pill button{font:600 13px var(--font-body); color:var(--muted); background:transparent; border:0; padding:6px 14px; border-radius:999px; cursor:pointer; min-height:32px}
+.pill button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{font:800 clamp(30px,6vw,46px)/1.05 var(--font-display); letter-spacing:-.02em; margin:0 0 8px; text-wrap:balance}
+.sub{color:var(--muted); margin:0 0 20px; max-width:60ch}
+.grid{display:grid; gap:20px; grid-template-columns:minmax(0,1fr)}
+@media (min-width:880px){ .grid{grid-template-columns:minmax(0,1fr) 400px; gap:28px; align-items:start} .sheet{position:sticky; top:68px} .mbar{display:none!important} }
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:20px}
+.client{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); margin-bottom:16px}
+.client label{display:grid; gap:4px; font-weight:600; font-size:14px}
+input[type=text],input[type=date]{font:16px var(--font-body); color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; width:100%}
+.prog{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 12px}
+.prog span{font-weight:600; color:var(--muted); font-size:14px}
+.acts{display:flex; gap:8px; flex-wrap:wrap}
+.btn{font:600 14px var(--font-body); min-height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+fieldset{border:1px solid var(--line); border-radius:16px; background:var(--surface); padding:18px 20px 20px; margin:0 0 14px}
+legend{padding:0; float:left; width:100%; margin-bottom:12px}
+.qn{display:flex; gap:8px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; font-size:13px; color:var(--muted); font-weight:600; margin-bottom:4px}
+.qt{font:700 18px/1.3 var(--font-display); color:var(--ink); display:block}
+.opts{display:grid; gap:8px; clear:both}
+.opt{display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; align-items:start; border:1px solid var(--line); border-radius:12px; padding:11px 14px; cursor:pointer; min-height:44px}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin:3px 0 0; width:18px; height:18px; accent-color:var(--accent)}
+.opt:has(input:checked){border-color:var(--accent); background:var(--accent-soft)}
+.rg{grid-column:2; position:relative; height:8px; background:var(--line); border-radius:4px; margin-top:6px}
+.rg i{position:absolute; top:0; bottom:0; border-radius:4px}
+.rg i.n{background:var(--agg)} .rg i.p{background:var(--mod)}
+.rg b{position:absolute; top:-3px; bottom:-3px; width:2px; left:50%; background:var(--ink)}
+.sheet{display:grid; gap:14px; scroll-margin-top:80px}
+.score{display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.big{font:800 clamp(44px,10vw,64px)/1 var(--font-display); letter-spacing:-.03em; font-variant-numeric:tabular-nums}
+.big small{font-size:18px; color:var(--muted); letter-spacing:0; font-weight:600}
+.pname{font:800 24px/1.1 var(--font-display); text-align:right}
+.prov{font-size:13px; color:var(--muted); font-weight:600}
+.meter{position:relative; padding-top:26px}
+.bands{display:grid; height:20px; border-radius:6px; overflow:hidden}
+.bands div{height:100%}
+.mk{position:absolute; top:0; transform:translateX(-50%); transition:left .35s ease; display:flex; flex-direction:column; align-items:center}
+.mk span{font:700 13px var(--font-body); background:var(--ink); color:var(--bg); padding:1px 7px; border-radius:6px}
+.mk::after{content:""; width:3px; height:30px; background:var(--ink); margin-top:1px}
+.blab{display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:600; margin-top:6px}
+.blab span{white-space:nowrap}
+.blab span:nth-child(2){text-align:center} .blab span:last-child{text-align:right}
+h2{font:700 15px/1.3 var(--font-body); margin:0 0 10px}
+.dim{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; margin-bottom:10px; font-size:14px}
+.dim .tr{grid-column:1/-1; height:10px; background:var(--line); border-radius:5px; overflow:hidden}
+.dim .tr i{display:block; height:100%; background:var(--accent); transition:width .3s}
+.dim b{font-variant-numeric:tabular-nums}
+.note{border-radius:12px; padding:12px 14px; background:var(--gold-soft); color:var(--ink); font-size:14px; margin:0}
+.note strong{color:var(--gold)}
+.alloc{display:flex; height:28px; border-radius:6px; overflow:hidden; margin-bottom:8px}
+.alloc div{display:flex; align-items:center; justify-content:center; font:700 13px var(--font-body); color:#fff; white-space:nowrap; overflow:hidden}
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{text-align:left; padding:6px 4px; border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+.sw{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px}
+.desc{margin:0 0 10px}
+.facts{display:grid; grid-template-columns:repeat(auto-fit,minmax(9em,1fr)); gap:10px; margin-top:12px}
+.facts div{background:var(--bg); border-radius:10px; padding:10px 12px; font-size:13px; color:var(--muted)}
+.facts b{display:block; font:700 17px var(--font-display); color:var(--ink); white-space:nowrap}
+details{font-size:14px} summary{cursor:pointer; font-weight:600; min-height:32px}
+details ul{margin:8px 0 0; padding-left:18px; color:var(--muted)}
+.disc{font-size:13px; color:var(--muted); margin:8px 0 0}
+.status{font-size:13px; color:var(--accent); font-weight:600; min-height:1em}
+.mbar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:1px solid var(--line); padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); display:flex; align-items:center; justify-content:space-between; gap:12px}
+.mbar b{font:800 22px var(--font-display); font-variant-numeric:tabular-nums}
+.mbar a{font-weight:700; color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ .mk,.dim .tr i{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand" id="brand"></span>
+    <div class="pill" role="group" aria-label="Language">
+      <button type="button" id="btnEn" aria-pressed="true">EN</button>
+      <button type="button" id="btnMs" aria-pressed="false">BM</button>
+    </div>
+  </div>
+
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="grid">
+    <form id="form" novalidate>
+      <div class="card client">
+        <label><span id="lName"></span><input type="text" id="cName" autocomplete="off"></label>
+        <label><span id="lDate"></span><input type="date" id="cDate"></label>
+      </div>
+      <div class="prog">
+        <span id="progTxt" role="status"></span>
+        <div class="acts">
+          <button type="button" class="btn" id="btnSample"></button>
+          <button type="button" class="btn" id="btnReset"></button>
+        </div>
+      </div>
+      <div id="qs"></div>
+    </form>
+
+    <aside class="sheet" id="sheet" aria-live="polite">
+      <section class="card">
+        <div class="score">
+          <div class="big" id="score">0<small>/100</small></div>
+          <div><div class="pname" id="pname"></div><div class="prov" id="prov"></div></div>
+        </div>
+        <div class="meter" aria-hidden="true">
+          <div class="mk" id="mk"><span id="mkv">0</span></div>
+          <div class="bands" id="bands"></div>
+        </div>
+        <div class="blab" id="blab"></div>
+      </section>
+
+      <section class="card">
+        <h2 id="hDims"></h2>
+        <div id="dims"></div>
+        <div id="notes" style="display:grid; gap:8px"></div>
+      </section>
+
+      <section class="card" id="result">
+        <h2 id="hAlloc"></h2>
+        <p class="desc" id="pdesc"></p>
+        <div class="alloc" id="allocBar"></div>
+        <table><thead><tr><th id="thAsset"></th><th id="thRange"></th></tr></thead><tbody id="allocTb"></tbody></table>
+        <div class="facts" id="facts"></div>
+        <div class="acts" style="margin-top:14px">
+          <button type="button" class="btn pri" id="btnCopy"></button>
+        </div>
+        <div class="status" id="copyStatus"></div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary id="hHow"></summary>
+          <ul id="howList"></ul>
+        </details>
+        <p class="disc"><strong id="discT"></strong> <span id="disc"></span></p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="mbar" id="mbar"><span><b id="mbScore">0</b> <span id="mbName"></span></span><a href="#sheet" id="mbLink"></a></div>
+
+<script>
+{
+const T = {
+  en: {
+    brand: "CommonQuant · Client risk profile", h1: "Client risk profile",
+    sub: "Nine questions on time horizon, loss tolerance, knowledge and income. Each answer adds weighted points to a score out of 100, which places the client in a Slow, Moderate or Aggressive profile.",
+    lName: "Client name", lDate: "Date", sample: "Fill sample answers", reset: "Reset",
+    prog: "{n} of {t} answered", q: "Question", wt: "weight {w}",
+    zones: ["Slow", "Moderate", "Aggressive"], prov: "Provisional: {n} left", done: "All answered",
+    none: "Not started",
+    hDims: "Where the score comes from", dims: {cap: "Capacity to take risk", will: "Willingness to take risk", exp: "Knowledge and experience"},
+    capH: "Profile capped at {p}.", mis: "Willingness is well above capacity. Discuss before choosing a higher-risk portfolio.",
+    hAlloc: "Suggested allocation", thAsset: "Asset class", thRange: "Range",
+    assets: ["Equities", "Bonds and sukuk", "Cash and FD"],
+    fRet: "Long-run return, about", fDd: "A bad year, about", fHz: "Suits horizons of",
+    copy: "Copy summary", copied: "Summary copied.", copyFail: "Could not copy. Select the text manually.",
+    hHow: "How the score works",
+    how: ["Each question has four answers worth 0 to 3 points. Points are scaled by the question's weight, and the weights add up to 100.",
+          "0 to 39 is Slow, 40 to 69 is Moderate, 70 to 100 is Aggressive.",
+          "Capacity checks can lower the profile: money needed within 3 years caps it at Slow; no emergency fund, or selling everything after a fall, caps it at Moderate.",
+          "Allocation ranges and return figures are typical industry guides, not forecasts."],
+    discT: "Important.",
+    disc: "This questionnaire supports, and does not replace, a suitability assessment by a licensed adviser. It is not financial advice. Return and drawdown figures are rough historical guides; actual results vary and investments can lose value.",
+    caps: {horizon: "money is needed within 3 years", buffer: "there is no emergency fund", react: "the client would sell everything after a fall"},
+    seeRes: "See result"
+  },
+  ms: {
+    brand: "CommonQuant · Profil risiko pelanggan", h1: "Profil risiko pelanggan",
+    sub: "Sembilan soalan tentang tempoh pelaburan, toleransi kerugian, pengetahuan dan pendapatan. Setiap jawapan menambah mata berwajaran kepada skor daripada 100, yang meletakkan pelanggan dalam profil Perlahan, Sederhana atau Agresif.",
+    lName: "Nama pelanggan", lDate: "Tarikh", sample: "Isi jawapan contoh", reset: "Set semula",
+    prog: "{n} daripada {t} dijawab", q: "Soalan", wt: "wajaran {w}",
+    zones: ["Perlahan", "Sederhana", "Agresif"], prov: "Sementara: {n} lagi", done: "Semua dijawab",
+    none: "Belum bermula",
+    hDims: "Dari mana skor datang", dims: {cap: "Kemampuan menanggung risiko", will: "Kesanggupan mengambil risiko", exp: "Pengetahuan dan pengalaman"},
+    capH: "Profil dihadkan pada {p}.", mis: "Kesanggupan jauh melebihi kemampuan. Bincang dahulu sebelum memilih portfolio berisiko tinggi.",
+    hAlloc: "Cadangan peruntukan", thAsset: "Kelas aset", thRange: "Julat",
+    assets: ["Ekuiti", "Bon dan sukuk", "Tunai dan FD"],
+    fRet: "Pulangan jangka panjang, kira-kira", fDd: "Tahun yang buruk, kira-kira", fHz: "Sesuai untuk tempoh",
+    copy: "Salin ringkasan", copied: "Ringkasan disalin.", copyFail: "Tidak dapat menyalin. Pilih teks secara manual.",
+    hHow: "Cara skor dikira",
+    how: ["Setiap soalan ada empat jawapan bernilai 0 hingga 3 mata. Mata diskalakan mengikut wajaran soalan, dan jumlah wajaran ialah 100.",
+          "0 hingga 39 ialah Perlahan, 40 hingga 69 Sederhana, 70 hingga 100 Agresif.",
+          "Semakan kemampuan boleh menurunkan profil: wang diperlukan dalam 3 tahun mengehadkannya pada Perlahan; tiada dana kecemasan, atau menjual semua selepas kejatuhan, mengehadkannya pada Sederhana.",
+          "Julat peruntukan dan angka pulangan ialah panduan industri biasa, bukan ramalan."],
+    discT: "Penting.",
+    disc: "Soal selidik ini menyokong, dan tidak menggantikan, penilaian kesesuaian oleh penasihat berlesen. Ia bukan nasihat kewangan. Angka pulangan dan kejatuhan ialah panduan sejarah kasar; hasil sebenar berbeza dan pelaburan boleh mengalami kerugian.",
+    caps: {horizon: "wang diperlukan dalam 3 tahun", buffer: "tiada dana kecemasan", react: "pelanggan akan menjual semua selepas kejatuhan"},
+    seeRes: "Lihat keputusan"
+  }
+};
+
+const Q = [
+  {id:"horizon", dim:"cap", w:20, en:"When will the client need to draw most of this money?", ms:"Bilakah pelanggan perlu mengeluarkan sebahagian besar wang ini?",
+   o:[["Within 3 years","Dalam 3 tahun"],["3 to 5 years","3 hingga 5 tahun"],["5 to 10 years","5 hingga 10 tahun"],["More than 10 years","Lebih 10 tahun"]]},
+  {id:"goal", dim:"will", w:10, en:"What matters most for this money?", ms:"Apakah yang paling penting untuk wang ini?",
+   o:[["Keep it safe, even if it barely grows","Kekal selamat, walaupun hampir tidak bertambah"],["Steady income with small ups and downs","Pendapatan stabil dengan turun naik kecil"],["Balanced growth over time","Pertumbuhan seimbang dari masa ke masa"],["Maximum long-term growth","Pertumbuhan jangka panjang maksimum"]]},
+  {id:"loss", dim:"will", w:15, en:"What is the largest one-year fall the client could accept without changing plans?", ms:"Apakah kejatuhan setahun terbesar yang boleh diterima tanpa mengubah pelan?",
+   o:[["About 5%","Kira-kira 5%"],["About 10%","Kira-kira 10%"],["About 20%","Kira-kira 20%"],["30% or more","30% atau lebih"]]},
+  {id:"react", dim:"will", w:15, en:"The portfolio drops 25% in three months. What does the client do?", ms:"Portfolio jatuh 25% dalam tiga bulan. Apakah tindakan pelanggan?",
+   o:[["Sell everything to stop further losses","Jual semua untuk elak kerugian lagi"],["Sell some and move it to cash or FD","Jual sebahagian dan pindah ke tunai atau FD"],["Hold and wait for recovery","Tahan dan tunggu pemulihan"],["Invest more while prices are low","Labur lebih semasa harga rendah"]]},
+  {id:"trade", dim:"will", w:10, en:"Which portfolio would the client pick? Worst and best year shown.", ms:"Portfolio mana yang dipilih pelanggan? Tahun terburuk dan terbaik ditunjukkan.",
+   o:[["A: −2% to +5%","A: −2% hingga +5%"],["B: −8% to +10%","B: −8% hingga +10%"],["C: −18% to +18%","C: −18% hingga +18%"],["D: −30% to +28%","D: −30% hingga +28%"]], rg:[[-2,5],[-8,10],[-18,18],[-30,28]]},
+  {id:"know", dim:"exp", w:10, en:"How would the client describe their investment knowledge?", ms:"Bagaimana pelanggan menilai pengetahuan pelaburan mereka?",
+   o:[["Little or none","Sedikit atau tiada"],["Basic: knows shares and bonds behave differently","Asas: tahu saham dan bon berbeza sifat"],["Good: understands risk, diversification and fees","Baik: faham risiko, kepelbagaian dan yuran"],["Advanced: follows markets and reads fund reports","Mahir: mengikuti pasaran dan membaca laporan dana"]]},
+  {id:"exp", dim:"exp", w:5, en:"What has the client invested in before?", ms:"Apakah pelaburan yang pernah dibuat oleh pelanggan?",
+   o:[["Savings and fixed deposits only","Simpanan dan simpanan tetap sahaja"],["Unit trusts, ASB or EPF i-Invest","Unit amanah, ASB atau i-Invest KWSP"],["Shares or ETFs","Saham atau ETF"],["Leveraged products, options or crypto","Produk berleveraj, opsyen atau kripto"]]},
+  {id:"income", dim:"cap", w:10, en:"How stable is the client's income over the next five years?", ms:"Sejauh mana stabil pendapatan pelanggan dalam lima tahun akan datang?",
+   o:[["Uncertain or about to stop","Tidak pasti atau akan berhenti"],["Variable: commission, contract or business","Berubah-ubah: komisen, kontrak atau perniagaan"],["Stable salary","Gaji stabil"],["Stable and growing, or several sources","Stabil dan meningkat, atau beberapa sumber"]]},
+  {id:"buffer", dim:"cap", w:5, en:"How many months of expenses are kept in cash outside this investment?", ms:"Berapa bulan perbelanjaan disimpan dalam tunai di luar pelaburan ini?",
+   o:[["None","Tiada"],["Less than 3 months","Kurang 3 bulan"],["3 to 6 months","3 hingga 6 bulan"],["More than 6 months","Lebih 6 bulan"]]}
+];
+
+const P = [
+  {key:"slow", c:"--slow", lo:0, hi:39, alloc:[[10,30],[50,70],[10,30]], mid:[20,60,20], ret:"4–5%", dd:"−5 to −10%", hz:["1–5 yrs","1–5 thn"],
+   en:"Capital stability comes first. Most of the portfolio sits in bonds, sukuk and deposits, with a small equity share for some growth. Expect lower returns and shallow falls.",
+   ms:"Kestabilan modal diutamakan. Sebahagian besar portfolio dalam bon, sukuk dan deposit, dengan sedikit ekuiti untuk pertumbuhan. Jangka pulangan lebih rendah dan kejatuhan yang cetek."},
+  {key:"mod", c:"--mod", lo:40, hi:69, alloc:[[40,60],[30,50],[5,15]], mid:[50,40,10], ret:"6–7%", dd:"−15 to −20%", hz:["5–10 yrs","5–10 thn"],
+   en:"A balance of growth and stability. Equities drive growth while bonds and sukuk cushion falls. The client should be ready to sit through a bad year without selling.",
+   ms:"Keseimbangan antara pertumbuhan dan kestabilan. Ekuiti memacu pertumbuhan, bon dan sukuk mengurangkan kejatuhan. Pelanggan perlu bersedia melalui tahun yang buruk tanpa menjual."},
+  {key:"agg", c:"--agg", lo:70, hi:100, alloc:[[70,90],[5,25],[0,10]], mid:[80,15,5], ret:"8–9%", dd:"−30 to −40%", hz:["10+ yrs","10+ thn"],
+   en:"Long-term growth comes first. The portfolio is mostly equities and will swing hard; a fall of a third in a bad year is possible. Suits clients with time, stable income and a cash buffer.",
+   ms:"Pertumbuhan jangka panjang diutamakan. Portfolio kebanyakannya ekuiti dan akan turun naik dengan ketara; kejatuhan satu pertiga dalam tahun buruk boleh berlaku. Sesuai untuk pelanggan yang ada masa, pendapatan stabil dan dana tunai."}
+];
+const ACOL = ["--mod", "--slow", "--gold"];
+const SAMPLE = {horizon:2, goal:2, loss:2, react:2, trade:1, know:2, exp:1, income:2, buffer:2};
+
+let lang = "en";
+const ans = {};
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+function compute(){
+  let score = 0, n = 0;
+  const dims = {cap:[0,0], will:[0,0], exp:[0,0]};
+  Q.forEach(q => {
+    dims[q.dim][1] += q.w;
+    if (ans[q.id] !== undefined){ n++; const pts = q.w * ans[q.id] / 3; score += pts; dims[q.dim][0] += pts; }
+  });
+  score = Math.round(score);
+  let idx = score >= 70 ? 2 : score >= 40 ? 1 : 0;
+  const raw = idx, caps = [];
+  if (ans.horizon === 0){ caps.push("horizon"); idx = Math.min(idx, 0); }
+  if (ans.buffer === 0){ caps.push("buffer"); idx = Math.min(idx, 1); }
+  if (ans.react === 0){ caps.push("react"); idx = Math.min(idx, 1); }
+  const pct = d => dims[d][1] ? dims[d][0] / dims[d][1] * 100 : 0;
+  return {score, n, idx, raw, caps: idx < raw ? caps : [], dims, mis: n === Q.length && pct("will") - pct("cap") > 30, pct};
+}
+
+function renderQs(){
+  $("qs").innerHTML = Q.map((q, i) => `
+    <fieldset>
+      <legend><span class="qn"><span>${t("q")} ${i+1} · ${T[lang].dims[q.dim]}</span><span>${fmt(t("wt"), {w:q.w})}</span></span><span class="qt">${q[lang]}</span></legend>
+      <div class="opts">${q.o.map((o, j) => {
+        const r = q.rg ? q.rg[j] : null, sc = 35;
+        const bar = r ? `<span class="rg" aria-hidden="true"><i class="n" style="left:${50 + r[0]/sc*50}%;width:${-r[0]/sc*50}%"></i><i class="p" style="left:50%;width:${r[1]/sc*50}%"></i><b></b></span>` : "";
+        return `<label class="opt"><input type="radio" name="${q.id}" value="${j}" ${ans[q.id] === j ? "checked" : ""}><span>${o[lang === "ms" ? 1 : 0]}</span>${bar}</label>`;
+      }).join("")}</div>
+    </fieldset>`).join("");
+}
+
+function render(){
+  const r = compute(), p = P[r.idx], Z = t("zones"), left = Q.length - r.n;
+  $("progTxt").textContent = fmt(t("prog"), {n:r.n, t:Q.length});
+  $("score").innerHTML = r.score + "<small>/100</small>";
+  $("pname").textContent = r.n ? Z[r.idx] : "–";
+  $("pname").style.color = r.n ? `var(${p.c})` : "var(--muted)";
+  $("prov").textContent = !r.n ? t("none") : left ? fmt(t("prov"), {n:left}) : t("done");
+  $("mk").style.left = r.score + "%";
+  $("mkv").textContent = r.score;
+  $("mbScore").textContent = r.score;
+  $("mbName").textContent = r.n ? Z[r.idx] + (left ? " · " + fmt(t("prov"), {n:left}) : "") : t("none");
+  $("dims").innerHTML = ["cap","will","exp"].map(d => {
+    const v = r.dims[d];
+    return `<div class="dim"><span>${T[lang].dims[d]}</span><b>${Math.round(v[0])} / ${v[1]}</b><div class="tr"><i style="width:${r.pct(d)}%"></i></div></div>`;
+  }).join("");
+  let notes = "";
+  if (r.caps.length) notes += `<p class="note"><strong>${fmt(t("capH"), {p:Z[r.idx]})}</strong> ${r.caps.map(c => T[lang].caps[c]).join("; ")}.</p>`;
+  if (r.mis) notes += `<p class="note">${t("mis")}</p>`;
+  $("notes").innerHTML = notes;
+  $("result").hidden = !r.n;
+  $("pdesc").textContent = p[lang];
+  $("allocBar").innerHTML = p.mid.map((m, i) => `<div style="width:${m}%;background:var(${ACOL[i]})" title="${T[lang].assets[i]}">${m >= 12 ? m + "%" : ""}</div>`).join("");
+  $("allocTb").innerHTML = p.alloc.map((a, i) => `<tr><td><span class="sw" style="background:var(${ACOL[i]})"></span>${T[lang].assets[i]}</td><td>${a[0]}–${a[1]}%</td></tr>`).join("");
+  const dd = lang === "ms" ? p.dd.replace("to", "hingga") : p.dd;
+  $("facts").innerHTML = `<div>${t("fRet")}<b>${p.ret}</b></div><div>${t("fDd")}<b>${dd}</b></div><div>${t("fHz")}<b>${p.hz[lang === "ms" ? 1 : 0]}</b></div>`;
+}
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  $("btnEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("btnMs").setAttribute("aria-pressed", String(lang === "ms"));
+  ["brand","h1","sub","lName","lDate","hDims","hAlloc","thAsset","thRange","hHow","discT","disc"].forEach(k => $(k).textContent = t(k));
+  $("btnSample").textContent = t("sample"); $("btnReset").textContent = t("reset");
+  $("btnCopy").textContent = t("copy"); $("mbLink").textContent = t("seeRes");
+  $("howList").innerHTML = t("how").map(h => `<li>${h}</li>`).join("");
+  const Z = t("zones");
+  $("bands").style.gridTemplateColumns = "40fr 30fr 30fr";
+  $("bands").innerHTML = P.map(p => `<div style="background:var(${p.c})"></div>`).join("");
+  $("blab").innerHTML = P.map((p, i) => `<span style="color:var(${p.c})">${Z[i]} ${p.lo}–${p.hi}</span>`).join("");
+  $("copyStatus").textContent = "";
+  renderQs(); render();
+}
+
+function summary(){
+  const r = compute(), Z = t("zones"), p = P[r.idx];
+  const lines = [t("h1"), `${t("lName")}: ${$("cName").value || "–"}`, `${t("lDate")}: ${$("cDate").value || "–"}`, "",
+    `Score: ${r.score}/100 · ${Z[r.idx]}` + (r.n < Q.length ? ` (${fmt(t("prov"), {n:Q.length - r.n})})` : "")];
+  if (r.caps.length) lines.push(fmt(t("capH"), {p:Z[r.idx]}) + " " + r.caps.map(c => T[lang].caps[c]).join("; "));
+  if (r.mis) lines.push(t("mis"));
+  ["cap","will","exp"].forEach(d => lines.push(`${T[lang].dims[d]}: ${Math.round(r.dims[d][0])}/${r.dims[d][1]}`));
+  lines.push("", t("hAlloc") + ":");
+  p.alloc.forEach((a, i) => lines.push(`  ${T[lang].assets[i]}: ${a[0]}–${a[1]}%`));
+  lines.push("");
+  Q.forEach((q, i) => lines.push(`${i+1}. ${q[lang]}\n   ${ans[q.id] !== undefined ? q.o[ans[q.id]][lang === "ms" ? 1 : 0] : "–"}`));
+  lines.push("", t("disc"));
+  return lines.join("\n");
+}
+
+$("form").addEventListener("change", e => {
+  if (e.target.type === "radio"){ ans[e.target.name] = +e.target.value; render(); }
+});
+$("form").addEventListener("submit", e => e.preventDefault());
+$("btnSample").addEventListener("click", () => { Object.assign(ans, SAMPLE); if (!$("cName").value) $("cName").value = lang === "ms" ? "Contoh: Aisyah Rahman" : "Sample: Aisyah Rahman"; renderQs(); render(); });
+$("btnReset").addEventListener("click", () => { Object.keys(ans).forEach(k => delete ans[k]); $("cName").value = ""; $("copyStatus").textContent = ""; renderQs(); render(); window.scrollTo({top:0}); });
+$("btnCopy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(summary()); $("copyStatus").textContent = t("copied"); }
+  catch (e) { $("copyStatus").textContent = t("copyFail"); }
+});
+$("btnEn").addEventListener("click", () => { lang = "en"; try { localStorage.setItem("rm1m-lang", lang); } catch (e) {} applyLang(); });
+$("btnMs").addEventListener("click", () => { lang = "ms"; try { localStorage.setItem("rm1m-lang", lang); } catch (e) {} applyLang(); });
+
+try { const s = localStorage.getItem("rm1m-lang"); if (s === "ms" || s === "en") lang = s; } catch (e) {}
+$("cDate").value = new Date().toISOString().slice(0, 10);
+applyLang();
+}
+</script>
+</body>
+</html>
